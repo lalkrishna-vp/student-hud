@@ -1,0 +1,42 @@
+name: assemble
+on:
+  push:
+permissions:
+  contents: write
+jobs:
+  assemble:
+    if: contains(github.event.head_commit.message, 'READY-ASSEMBLE')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join parts into source files
+        run: |
+          python3 - <<'PY'
+          import glob, os, base64
+          groups = {}
+          for p in glob.glob('parts/*'):
+              if p.endswith('/READY'):
+                  continue
+              head, _, idx = p.rpartition('##')
+              groups.setdefault(head, []).append((int(idx), p))
+          for head, items in sorted(groups.items()):
+              items.sort()
+              data = b''.join(open(p, 'rb').read() for _, p in items)
+              target = head[len('parts/'):].replace('##', '/')
+              if target.lower().endswith(('.jpg', '.jpeg', '.png')):
+                  data = base64.b64decode(b''.join(data.split()))
+              d = os.path.dirname(target)
+              if d:
+                  os.makedirs(d, exist_ok=True)
+              open(target, 'wb').write(data)
+              print(target, len(data))
+          PY
+      - name: Remove parts, commit and push
+        run: |
+          rm -rf parts
+          rm -f .github/workflows/assemble.yml
+          git config user.name "freebuff"
+          git config user.email "noreply@freebuff.com"
+          git add -A
+          git commit -m "Add full source files"
+          git push
