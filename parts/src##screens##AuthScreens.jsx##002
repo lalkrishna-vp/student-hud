@@ -22,6 +22,7 @@ export function SignupScreen({ onSignup, onLogin }) {
   const [values, setValues] = useState({ name: '', email: '', username: '', password: '', confirm: '' });
   const [phase, setPhase] = useState('idle');
   const [error, setError] = useState('');
+  const [showPass, setShowPass] = useState(false);
 
   const set = (id, value) => setValues((v) => ({ ...v, [id]: value }));
 
