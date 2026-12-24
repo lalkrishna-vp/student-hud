@@ -1,0 +1,205 @@
+      </div>
+
+      <Bevel className={`badge-detail tone-${active.tone}`}>
+        <span className="badge-detail-icon"><Icon name={active.icon} size={36} /></span>
+        <div className="badge-detail-copy">
+          <span className="eyebrow">BADGE DETAIL // UNLOCKED</span>
+          <h3>{active.title}</h3>
+          <p>{active.desc} <b>+{active.xp} XP</b> has been added to your season total.</p>
+        </div>
+        <div className="badge-detail-actions">
+          <span className="badge-detail-date">EARNED<br /><b>THIS WEEK</b></span>
+          <GhostButton icon="sparkles" onClick={() => notify(`${active.title} added to your showcase.`, 'amber')}>FEATURE ON PROFILE</GhostButton>
+        </div>
+        <span className="card-scan" aria-hidden="true" />
+      </Bevel>
+    </>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  INVENTORY                                                                 */
+/* -------------------------------------------------------------------------- */
+
+export function InventoryScreen({ notify }) {
+  const [selected, setSelected] = useState(NOTES[0]);
+  const [pinned, setPinned] = useState(false);
+  const pick = (item) => {
+    setSelected(item);
+    setPinned(item.id === selected.id ? pinned : false);
+  };
+  const section = (label, sub, items, itemTone) => (
+    <div className="inventory-section">
+      <SectionLabel right={<span>{items.length} ITEMS</span>}>{label} <small>// {sub}</small></SectionLabel>
+      <div className="inventory-grid">
+        {items.map((item, i) => (
+          <button
+            type="button"
+            key={item.id}
+            className={`bevel item-card tone-${item.tone} ${selected.id === item.id ? 'selected' : ''}`}
+            onClick={() => pick(item)}
+            aria-pressed={selected.id === item.id}
+            style={{ '--i': i }}
+          >
+            <span className="item-tag">{item.icon === 'pdf' ? 'PDF' : 'NOTE'}</span>
+            <span className="item-icon"><Icon name={item.icon} size={30} /></span>
+            <strong>{item.title}</strong>
+            <span className="item-state">{selected.id === item.id ? 'SELECTED' : 'VIEW ITEM'}</span>
+            <span className="card-scan" aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      <ScreenHeader
+        eyebrow="STUDY PACK // COLLECTED RESOURCES"
+        title="INVENTORY"
+        subtitle="Notes and resources collected on your journey. Equip them before your next quest."
+        right={<span className="chip chip-cyan head-chip"><Icon name="inventory" size={15} /> 8 ITEMS • 2 SETS</span>}
+      />
+      <div className="inventory-layout">
+        <div className="inventory-main">
+          {section('NOTES', 'QUICK REVISION', NOTES)}
+          {section('PDF', 'PRACTICE & ASSIGNMENTS', PDFS)}
+        </div>
+        <Bevel className={`inventory-detail tone-${selected.tone}`}>
+          <span className="eyebrow">ITEM SELECTED</span>
+          <div className="inventory-detail-icon"><Icon name={selected.icon} size={54} /></div>
+          <h3>{selected.title}</h3>
+          <p className="inventory-detail-meta">{selected.meta} • {selected.icon === 'pdf' ? 'PRACTICE FILE' : 'REVISION NOTE'}</p>
+          <p className="inventory-detail-desc">
+            {selected.icon === 'pdf'
+              ? 'A practice file from your course pack. Open it to train the matching subject skill before the exam.'
+              : 'A compact revision note from your course pack. Skim it before class or during a focus block.'}
+          </p>
+          <div className="inventory-detail-stats">
+            <div><small>SUBJECT</small><b>{selected.icon === 'pdf' ? 'MATHEMATICS' : 'ALL SUBJECTS'}</b></div>
+            <div><small>RARITY</small><b>{selected.icon === 'pdf' ? 'RARE' : 'UNCOMMON'}</b></div>
+          </div>
+          <div className="inventory-detail-actions">
+            <PrimaryButton icon="eye" onClick={() => notify(`Opening “${selected.title}” in the demo viewer.`, selected.tone === 'red' ? 'red' : selected.tone)}>OPEN RESOURCE</PrimaryButton>
+            <GhostButton icon={pinned ? 'check' : 'star'} onClick={() => { setPinned((p) => !p); notify(pinned ? 'Item removed from quick access.' : 'Item pinned to quick access.', 'cyan'); }}>
+              {pinned ? 'PINNED' : 'PIN TO QUICK ACCESS'}
+            </GhostButton>
+          </div>
+          <div className="inventory-tip"><Icon name="sparkles" size={15} /> Tip: pair a note with a practice PDF for +10% revision XP.</div>
+        </Bevel>
+      </div>
+    </>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  SETTINGS                                                                  */
+/* -------------------------------------------------------------------------- */
+
+const PREF_ROWS = [
+  { id: 'push', title: 'Push Notification', desc: 'Get important alerts and updates', icon: 'bell' },
+  { id: 'daily', title: 'Daily Reminder', desc: 'Get reminded about classes and tasks', icon: 'calendar' },
+  { id: 'task', title: 'Task Reminder', desc: 'Receive reminder for pending tasks', icon: 'clipboard' },
+  { id: 'dnd', title: 'Do Not Disturb', desc: 'Silence all notification', icon: 'moon' },
+  { id: 'showProfile', title: 'Show profile to others', desc: 'allow other player to view your profile', icon: 'eye' },
+];
+
+export function SettingsScreen({ onLogin, onSession, notify }) {
+  const [prefs, setPrefs] = useState({ push: true, daily: true, task: false, dnd: false, showProfile: true });
+  const [twoFactor, setTwoFactor] = useState(true);
+  const [theme, setTheme] = useState('dark');
+
+  const changePref = (row, value) => {
+    setPrefs((p) => ({ ...p, [row.id]: value }));
+    notify(`${row.title} ${value ? 'enabled' : 'disabled'}.`, value ? 'green' : 'amber');
+  };
+
+  return (
+    <>
+      <ScreenHeader
+        eyebrow="PLAYER CONTROL // SYSTEM PREFERENCES"
+        title="SETTINGS"
+        subtitle="Tune your alerts, appearance and account security."
+        right={<span className="chip chip-green head-chip"><i className="dot dot-green pulse" /> AUTO-SAVE ON</span>}
+      />
+      <div className="settings-grid">
+        <div className="settings-col">
+          <Bevel className="settings-panel">
+            <div className="panel-heading">
+              <div><span className="eyebrow">NOTIFICATIONS</span><h3>PREFERENCES</h3></div>
+              <span className="panel-small">5 OPTIONS</span>
+            </div>
+            <div className="setting-rows">
+              {PREF_ROWS.map((row) => (
+                <div className="setting-row" key={row.id}>
+                  <span className={`setting-icon ${prefs[row.id] ? 'on' : ''}`}><Icon name={row.icon} size={19} /></span>
+                  <div className="setting-copy"><b>{row.title}</b><small>{row.desc}</small></div>
+                  <Toggle checked={prefs[row.id]} onChange={(v) => changePref(row, v)} label={row.title} />
+                </div>
+              ))}
+            </div>
+          </Bevel>
+
+          <Bevel className="settings-panel">
+            <div className="panel-heading">
+              <div><span className="eyebrow">PRIVACY</span><h3>ACCOUNT &amp; SECURITY</h3></div>
+              <span className="setting-icon small"><Icon name="shield" size={19} /></span>
+            </div>
+            <div className="setting-rows">
+              <button type="button" className="setting-row setting-row-btn" onClick={() => notify('Password reset link sent to meguru@student.edu.', 'cyan')}>
+                <span className="setting-icon"><Icon name="lock" size={19} /></span>
+                <div className="setting-copy"><b>Change Password</b><small>Update your account password.</small></div>
+                <Icon name="chevronRight" size={18} className="row-chevron" />
+              </button>
+              <div className="setting-row">
+                <span className="setting-icon on"><Icon name="shield" size={19} /></span>
+                <div className="setting-copy"><b>Two-Factor Authentication</b><small>Add an extra layer of security</small></div>
+                <Toggle checked={twoFactor} onChange={(v) => { setTwoFactor(v); notify(`Two-factor authentication ${v ? 'enabled' : 'disabled'}.`, v ? 'green' : 'amber'); }} label="Two-Factor Authentication" />
+              </div>
+              <button type="button" className="setting-row setting-row-btn" onClick={() => notify('Last login: today at 09:42 AM from Chrome on Windows.', 'cyan')}>
+                <span className="setting-icon"><Icon name="history" size={19} /></span>
+                <div className="setting-copy"><b>Login Activity</b><small>View your recent login activities</small></div>
+                <Icon name="chevronRight" size={18} className="row-chevron" />
+              </button>
+            </div>
+          </Bevel>
+        </div>
+
+        <div className="settings-col">
+          <Bevel className="settings-panel">
+            <div className="panel-heading">
+              <div><span className="eyebrow">INTERFACE</span><h3>APPEARANCE</h3></div>
+              <span className="setting-icon small"><Icon name="palette" size={19} /></span>
+            </div>
+            <p className="settings-desc">Customize your interface theme. Pick the look that keeps you focused.</p>
+            <div className="theme-cards">
+              <button
+                type="button"
+                className={`bevel theme-card light ${theme === 'light' ? 'selected' : ''}`}
+                onClick={() => { notify('Light mode unlocks at Level 30. Dark mode stays active for now.', 'amber'); }}
+                aria-pressed={theme === 'light'}
+              >
+                <span className="theme-preview"><span className="theme-sun"><Icon name="sun" size={30} /></span><i /><i /><i /></span>
+                <strong>Light mode</strong>
+                <small>Clean and bright UI</small>
+                <span className="theme-radio"><i /></span>
+                <em>LV. 30</em>
+              </button>
+              <button
+                type="button"
+                className={`bevel theme-card dark ${theme === 'dark' ? 'selected' : ''}`}
+                onClick={() => { setTheme('dark'); notify('Dark mode active.', 'cyan'); }}
+                aria-pressed={theme === 'dark'}
+              >
+                <span className="theme-preview"><span className="theme-moon"><Icon name="moon" size={30} /></span><i /><i /><i /></span>
+                <strong>Dark mode</strong>
+                <small>Easy on the eyes</small>
+                <span className="theme-radio"><i /></span>
+                <em>ACTIVE</em>
+              </button>
+            </div>
+            <div className="theme-note"><Icon name="sparkles" size={15} /> Your choice is saved automatically to your player profile.</div>
+          </Bevel>
+
+          <Bevel className="settings-saved">
+            <span className="settings-saved-icon"><Icon name="check" size={26} /></span>
