@@ -185,7 +185,7 @@ export function ProfileChip({ onProfile, mini = false }) {
       aria-label="Open player profile"
     >
       <span className="profile-chip-avatar">
-        <img src="/avatar.jpg" alt="" />
+        <img src={`${import.meta.env.BASE_URL}avatar.jpg`} alt="" />
       </span>
       <span className="profile-chip-info">
         <strong>{PLAYER.name}</strong>
