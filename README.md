@@ -2,6 +2,8 @@
 
 A UI prototype of a "Student Leveling System" for a college project. It turns study habits into RPG-style screens: levels, XP, stats, quests, missions, exams, badges and attendance. The design comes from a Figma file.
 
+Live demo: https://lalkrishna-vp.github.io/student-hud/
+
 Figma design: https://www.figma.com/design/xqXmNvEO2DNEqaodmA3ziz/Untitled?node-id=0-1
 
 The app is a desktop-first React prototype. It uses mock data only. There is no real login and no backend.
