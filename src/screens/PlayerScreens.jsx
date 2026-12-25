@@ -23,7 +23,7 @@ export function ProfileScreen({ onBack, onNavigate }) {
             <div className="profile-avatar-zone">
               <span className="avatar-orbit o1" /><span className="avatar-orbit o2" />
               <div className="profile-avatar-ring">
-                <img src="/avatar.jpg" alt="Meguru Bachira" />
+                <img src={`${import.meta.env.BASE_URL}avatar.jpg`} alt="Meguru Bachira" />
               </div>
             </div>
 
